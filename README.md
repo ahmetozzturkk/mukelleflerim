@@ -71,6 +71,68 @@ npm run dev
 
 Tarayıcıda [http://localhost:3000](http://localhost:3000) adresine gidin.
 
+## 🚀 Vercel'e Deploy
+
+### 1. Veritabanı Kurulumu (Neon veya Vercel Postgres)
+
+**Seçenek A: Neon (Önerilen - Ücretsiz)**
+1. [Neon.tech](https://neon.tech) adresine git
+2. Ücretsiz hesap oluştur
+3. Yeni proje oluştur
+4. Connection string'i kopyala
+
+**Seçenek B: Vercel Postgres**
+1. Vercel dashboard'da projeyi oluştur
+2. "Storage" > "Create Database" > "Postgres"
+3. Connection string otomatik oluşturulur
+
+### 2. GitHub'a Push
+
+```bash
+# GitHub'da yeni repo oluştur
+git remote add origin https://github.com/kullaniciadi/mukelleflerim.git
+git branch -M main
+git push -u origin main
+```
+
+### 3. Vercel'de Proje Oluştur
+
+1. [Vercel](https://vercel.com) adresine git
+2. "Add New Project" tıkla
+3. GitHub repo'yu seç
+4. Environment Variables ekle:
+
+| Variable | Value |
+|----------|-------|
+| `DATABASE_URL` | Neon/Vercel Postgres connection string |
+| `AUTH_SECRET` | `openssl rand -base64 32` ile oluştur |
+| `AUTH_URL` | `https://your-app.vercel.app` |
+| `NETGSM_USERCODE` | (opsiyonel) |
+| `NETGSM_PASSWORD` | (opsiyonel) |
+| `NETGSM_HEADER` | (opsiyonel) |
+
+### 4. Deploy
+
+Vercel otomatik olarak:
+- ✅ `npm install` çalıştırır
+- ✅ `prisma generate` çalıştırır (postinstall script)
+- ✅ `next build` çalıştırır
+- ✅ Migration'ları çalıştırman gerekir (ilk deploy sonrası)
+
+### 5. İlk Migration
+
+Deploy sonrası Vercel'de terminal aç veya local'den:
+
+```bash
+npx prisma migrate deploy
+```
+
+Veya Vercel dashboard'da "Deployments" > "Functions" > Terminal aç ve:
+
+```bash
+npx prisma migrate deploy
+```
+
 ## 📁 Proje Yapısı
 
 ```
