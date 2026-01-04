@@ -1,7 +1,20 @@
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { mukellefSchema } from "@/lib/validations";
+import { z } from "zod";
+
+// Mükellef ekleme şeması
+const mukellefCreateSchema = z.object({
+  adSoyad: z.string().min(2, "Ad soyad en az 2 karakter olmalı"),
+  telefon: z.string().min(10, "Geçerli bir telefon numarası girin"),
+  email: z.string().email("Geçerli bir e-posta adresi girin"),
+  password: z.string().min(6, "Şifre en az 6 karakter olmalı"),
+  vergiNo: z.string().optional(),
+  unvan: z.string().optional(),
+  grupId: z.string().optional(),
+  smsAktif: z.boolean().default(true),
+});
 
 // GET - Mükellef listesi
 export async function GET() {
@@ -43,15 +56,13 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     // Validation
-    const result = mukellefSchema.safeParse(body);
+    const result = mukellefCreateSchema.safeParse(body);
     if (!result.success) {
-      return NextResponse.json(
-        { error: result.error.errors[0].message },
-        { status: 400 }
-      );
+      const firstError = result.error.issues?.[0]?.message || "Geçersiz veri";
+      return NextResponse.json({ error: firstError }, { status: 400 });
     }
 
-    const { adSoyad, telefon, email, vergiNo, unvan, grupId, smsAktif } = result.data;
+    const { adSoyad, telefon, email, password, vergiNo, unvan, grupId, smsAktif } = result.data;
 
     // Telefon kontrolü
     const existingMukellef = await prisma.mukellef.findFirst({
@@ -68,12 +79,28 @@ export async function POST(request: Request) {
       );
     }
 
+    // E-posta kontrolü
+    const existingEmail = await prisma.mukellef.findFirst({
+      where: { email },
+    });
+
+    if (existingEmail) {
+      return NextResponse.json(
+        { error: "Bu e-posta adresi zaten kullanılıyor" },
+        { status: 400 }
+      );
+    }
+
+    // Şifre hashleme
+    const passwordHash = await bcrypt.hash(password, 12);
+
     const mukellef = await prisma.mukellef.create({
       data: {
         tenantId: session.user.tenantId,
         adSoyad,
         telefon,
-        email: email || null,
+        email,
+        passwordHash,
         vergiNo: vergiNo || null,
         unvan: unvan || null,
         grupId: grupId || null,
@@ -92,4 +119,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Mükellef eklenirken bir hata oluştu" }, { status: 500 });
   }
 }
-

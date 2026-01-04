@@ -14,7 +14,7 @@ export default async function MaliMusavirLayout({
   }
 
   if (session.user.role !== "mali-musavir") {
-    redirect("/anasayfa");
+    redirect("/mukellef-panel/anasayfa");
   }
 
   return (

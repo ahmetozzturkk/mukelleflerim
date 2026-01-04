@@ -25,10 +25,10 @@ const maliMusavirMenuItems = [
 ];
 
 const mukellefMenuItems = [
-  { href: "/anasayfa", label: "Ana Sayfa", icon: LayoutDashboard },
-  { href: "/bildirimlerim", label: "Bildirimlerim", icon: Bell },
-  { href: "/dosyalarim", label: "Dosyalarım", icon: FileText },
-  { href: "/ayarlar", label: "Ayarlar", icon: Settings },
+  { href: "/mukellef-panel/anasayfa", label: "Ana Sayfa", icon: LayoutDashboard },
+  { href: "/mukellef-panel/bildirimlerim", label: "Bildirimlerim", icon: Bell },
+  { href: "/mukellef-panel/dosyalarim", label: "Dosyalarım", icon: FileText },
+  { href: "/mukellef-panel/ayarlar", label: "Ayarlar", icon: Settings },
 ];
 
 interface SidebarProps {

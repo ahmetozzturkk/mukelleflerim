@@ -37,7 +37,7 @@ export default function LoginPage() {
       if (result?.error) {
         setError("E-posta veya şifre hatalı");
       } else {
-        router.push(loginType === "mali-musavir" ? "/dashboard" : "/anasayfa");
+        router.push(loginType === "mali-musavir" ? "/dashboard" : "/mukellef-panel/anasayfa");
         router.refresh();
       }
     } catch {

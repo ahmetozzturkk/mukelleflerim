@@ -34,6 +34,7 @@ export default function YeniMukellefPage() {
     adSoyad: "",
     telefon: "",
     email: "",
+    password: "",
     vergiNo: "",
     unvan: "",
     grupId: "",
@@ -133,22 +134,36 @@ export default function YeniMukellefPage() {
                   <Label htmlFor="telefon">Telefon *</Label>
                   <Input
                     id="telefon"
-                    placeholder="05XX XXX XX XX"
+                    placeholder="5321234567"
                     value={formData.telefon}
-                    onChange={(e) => setFormData({ ...formData, telefon: e.target.value })}
+                    onChange={(e) => setFormData({ ...formData, telefon: e.target.value.replace(/\D/g, "") })}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">E-posta</Label>
+                  <Label htmlFor="email">E-posta (Panel girişi için) *</Label>
                   <Input
                     id="email"
                     type="email"
                     placeholder="ornek@email.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    required
                   />
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">Şifre (Panel girişi için) *</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="En az 6 karakter"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  required
+                />
+                <p className="text-xs text-slate-500">Mükellef bu şifre ile panele giriş yapacak</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">

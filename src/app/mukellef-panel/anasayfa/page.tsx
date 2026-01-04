@@ -7,7 +7,7 @@ import { Bell, FileText, Clock, AlertCircle } from "lucide-react";
 import { formatCurrency, formatDateTime, formatDate } from "@/lib/utils";
 import Link from "next/link";
 
-async function getMukellefData(mukellefId: string) {
+async function getMukellefData(mukellefId: string, tenantId: string) {
   const [okunmamisBildirimler, sonDosyalar, yaklasanOdemeler] = await Promise.all([
     prisma.bildirim.findMany({
       where: { mukellefId, okundu: false },
@@ -42,7 +42,10 @@ export default async function MukellefAnasayfaPage() {
 
   if (!mukellefId) return null;
 
-  const { okunmamisBildirimler, sonDosyalar, yaklasanOdemeler } = await getMukellefData(mukellefId);
+  const tenantId = session?.user?.tenantId;
+  if (!tenantId) return null;
+
+  const { okunmamisBildirimler, sonDosyalar, yaklasanOdemeler } = await getMukellefData(mukellefId, tenantId);
 
   return (
     <div className="min-h-screen">
@@ -108,7 +111,7 @@ export default async function MukellefAnasayfaPage() {
                   {okunmamisBildirimler.map((bildirim) => (
                     <Link
                       key={bildirim.id}
-                      href="/bildirimlerim"
+                      href="/mukellef-panel/bildirimlerim"
                       className="flex items-center justify-between p-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition-colors"
                     >
                       <div>
@@ -155,7 +158,7 @@ export default async function MukellefAnasayfaPage() {
                   {sonDosyalar.map((dosya) => (
                     <Link
                       key={dosya.id}
-                      href="/dosyalarim"
+                      href="/mukellef-panel/dosyalarim"
                       className="flex items-center justify-between p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
                     >
                       <div className="flex items-center gap-3">

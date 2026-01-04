@@ -18,6 +18,7 @@ import {
   Upload,
   Clock,
   Download,
+  Edit,
 } from "lucide-react";
 import Link from "next/link";
 import { formatCurrency, formatDateTime, formatPhoneDisplay, formatFileSize } from "@/lib/utils";
@@ -80,6 +81,12 @@ export default async function MukellefDetailPage({
               <Button variant="secondary">
                 <Upload className="h-4 w-4" />
                 Dosya Yükle
+              </Button>
+            </Link>
+            <Link href={`/mukellefler/${mukellef.id}/duzenle`}>
+              <Button variant="outline">
+                <Edit className="h-4 w-4" />
+                Düzenle
               </Button>
             </Link>
           </div>
