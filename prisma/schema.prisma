@@ -1,0 +1,154 @@
+// Mükelleflerim - Database Schema
+// Mali Müşavir ve Mükellef Yönetim Sistemi
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== TENANT ====================
+model Tenant {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  maliMusavir     MaliMusavir?
+  mukellefler     Mukellef[]
+  gruplar         MukellefGrup[]
+  bildirimler     Bildirim[]
+  bildirimTipleri BildirimTipi[]
+  dosyalar        Dosya[]
+}
+
+// ==================== KULLANICILAR ====================
+model MaliMusavir {
+  id           String  @id @default(cuid())
+  tenantId     String  @unique
+  tenant       Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  email        String  @unique
+  passwordHash String
+  adSoyad      String
+  telefon      String?
+  vergiNo      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("mali_musavir")
+}
+
+model Mukellef {
+  id           String        @id @default(cuid())
+  tenantId     String
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  grupId       String?
+  grup         MukellefGrup? @relation(fields: [grupId], references: [id], onDelete: SetNull)
+  email        String?
+  passwordHash String?
+  adSoyad      String
+  telefon      String
+  vergiNo      String?
+  unvan        String? // Şirket unvanı
+  smsAktif     Boolean       @default(true)
+
+  bildirimler Bildirim[]
+  dosyalar    Dosya[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@map("mukellef")
+}
+
+// ==================== GRUPLAMA ====================
+model MukellefGrup {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  ad   String
+  renk String @default("#3B82F6") // Tailwind blue-500
+
+  mukellefler Mukellef[]
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@map("mukellef_grup")
+}
+
+// ==================== BİLDİRİMLER ====================
+model BildirimTipi {
+  id       String  @id @default(cuid())
+  tenantId String? // null = sistem geneli (varsayılan tipler)
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  ad          String // "KDV Beyannamesi", "Muhtasar", vb.
+  ikon        String  @default("bell") // Lucide icon adı
+  smsTemplate String? // SMS şablonu
+
+  bildirimler Bildirim[]
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@map("bildirim_tipi")
+}
+
+model Bildirim {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  mukellefId String
+  mukellef   Mukellef @relation(fields: [mukellefId], references: [id], onDelete: Cascade)
+
+  tipId String?
+  tip   BildirimTipi? @relation(fields: [tipId], references: [id], onDelete: SetNull)
+
+  baslik          String
+  icerik          String
+  tutar           Decimal?  @db.Decimal(12, 2)
+  sonOdemeTarihi  DateTime?
+  okundu          Boolean   @default(false)
+  okunduAt        DateTime?
+  smsGonderildi   Boolean   @default(false)
+  smsGonderildiAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([mukellefId])
+  @@map("bildirim")
+}
+
+// ==================== DOSYALAR ====================
+model Dosya {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  mukellefId String
+  mukellef   Mukellef @relation(fields: [mukellefId], references: [id], onDelete: Cascade)
+
+  dosyaAdi  String
+  dosyaYolu String // Storage URL veya path
+  dosyaTipi String // "pdf", "xlsx", vb.
+  boyut     Int // bytes
+
+  aciklama String?
+
+  indirildi   Boolean   @default(false)
+  indirildiAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([mukellefId])
+  @@map("dosya")
+}
